@@ -20,11 +20,7 @@ from head_detection.models.head_detect import customRCNN
 from head_detection.utils import get_state_dict, plot_ims, to_torch
 from head_detection.vision.utils import init_distributed_mode
 
-try:
-    from scipy.misc import imread, imsave
-except ImportError:
-    from scipy.misc.pilutil import imread
-
+import imageio
 parser = argparse.ArgumentParser(description='Testing script')
 parser.add_argument('--test_dataset', help='Dataset .txt file')
 parser.add_argument('--pretrained_model', help='resume net for retraining')
@@ -55,6 +51,7 @@ args = parser.parse_args()
 ##################################
 if torch.cuda.is_available():
     device = torch.device('cuda')
+    print(device)
 cfg = None
 if args.backbone == "mobile0.25":
     cfg = cfg_mnet
@@ -84,7 +81,7 @@ def fetch_images():
         img_ar = []
         target_ar = []
         for idx, im in enumerate(batch):
-            img_ar.extend(to_torch(imread(im)))
+            img_ar.extend(to_torch(imageio.v2.imread(im)))
             target_ar.append(get_test_dict((args.batch_size*b_ind)+idx+1))
         yield img_ar, target_ar
 
@@ -140,9 +137,8 @@ def write_results_files(results):
 
 @torch.no_grad()
 def test():
-    # print("Testing FPN. On single GPU without Parallelism")
     cpu_device = torch.device("cpu")
-
+    print('--- Testing ---')
     # Set benchmark related parameters
     if args.benchmark == 'ScutHead':
         combined_cfg = {**cfg, **sh_anchors}
@@ -152,22 +148,29 @@ def test():
         combined_cfg = {**cfg, **combined_anchors}
     else:
         raise ValueError("New dataset has to be registered")
+    print(combined_cfg)
+    print('--- Using: %s' % args.benchmark)
+    print('--- Creating model ---')
     model = create_model(combined_cfg)
+    # Load pretrained model
     new_state_dict = get_state_dict(model, args.pretrained_model)
     model.load_state_dict(new_state_dict, strict=True)
     model = model.eval()
+
     results = {}
+    # Cycle over images and get detections
     for img_ind, (images, targets) in enumerate(tqdm(fetch_images())):
         np_images = [(ims.cpu().numpy()*255.).astype(np.uint8) for ims in images]
         torch.cuda.synchronize()
         model_time = time.time()
+        # Apply model to images
         outputs = model(images)
         outputs = [{k: v.to(cpu_device) for k, v in t.items()} for t in outputs]
         for b_ind, (np_im, out, tar) in enumerate(zip(np_images, outputs, targets)):
             out_dict = {'boxes': out['boxes'].cpu(), 'scores': out['scores'].cpu()}
             results[tar['image_id'].item()] = out_dict
             plot_images = plot_ims(np_im, out['boxes'].cpu().numpy())
-            imsave(osp.join(args.plot_folder, str((args.batch_size*img_ind)+b_ind+1) + '.jpg'), plot_images)
+            imageio.v2.imsave(osp.join(args.plot_folder, str((args.batch_size*img_ind)+b_ind+1) + '.jpg'), plot_images)
     write_results_files(results)
 
 

@@ -6,7 +6,6 @@ import sys
 import time
 from collections import defaultdict
 
-import brambox
 import pandas as pd
 import numpy as np
 import torch
@@ -22,6 +21,7 @@ def check_empty_target(targets):
         if len(tar['boxes']) < 1:
             return True
     return False
+
 
 
 def train_one_epoch(model, optimizer, data_loader, device, epoch, print_freq):

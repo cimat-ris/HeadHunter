@@ -1,7 +1,7 @@
 #config.yaml
 
 DATASET:
-    base_path: '<Directory where the files mentioned below are placed>'
+    base_path: '/datasets/'
     train: 'SH_Train.txt'
     valid: 'SH_Val.txt'
     benchmark: 'ScutHead'
@@ -14,7 +14,7 @@ TRAINING:
     backbone : 'resnet50'
     only_backbone : False
     pretrained_model:
-    save_dir: '<Directory to save the model?>'
+    save_dir: './SavedModels/ScutHead_R50'
     start_epoch: 1
     eval_every: 10
     log_dir: './Logs/'

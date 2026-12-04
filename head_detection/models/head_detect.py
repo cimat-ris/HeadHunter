@@ -86,6 +86,10 @@ def customRCNN(cfg, use_deform=False,
     if median_anchors:
         anchor_sizes = cfg['anchor_sizes']
         aspect_ratios = cfg['aspect_ratios']
+        # TODO:
+        anchor_sizes = ((12,), (32,), (64,), (112,))
+        #anchor_sizes = ((16,), (32,), (64,), (128,))
+        aspect_ratios = ((0.5, 1.0, 1.5),) * len(anchor_sizes)
         rpn_anchor_generator = AnchorGenerator(anchor_sizes,
                                            aspect_ratios)
         kwargs['rpn_anchor_generator'] = rpn_anchor_generator

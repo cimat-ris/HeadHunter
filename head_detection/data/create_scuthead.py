@@ -4,14 +4,14 @@
 # Creates scuthead training data
 
 import numpy as np; import csv; from glob import glob; import os; import sys; 
-from shutil import move; from tqdm import tqdm_notebook as tqdm; import os.path as osp  
+from shutil import move; from tqdm import tqdm; import os.path as osp  
 import matplotlib.pyplot as plt; from PIL import Image 
 import xml.etree.ElementTree as ET
 import argparse
 
 parser = argparse.ArgumentParser(description='Create training txt file for SCUT-HEAD')
 parser.add_argument('--dset_path', help='Path to the root directory of the dataset')
-parser.add_argument('--save_path', help='Places where files for detection are saved')
+parser.add_argument('--out_path', help='Places where files for detection are saved')
 args = parser.parse_args()
 
 np.random.seed(seed=12345)
@@ -89,18 +89,18 @@ if __name__ == '__main__':
     create_scuthead_file(outfile_train, all_det_list,
                         [setfile_train_a, setfile_train_b])
     # Create val
-    outfile_val = osp.join(args.out_path, '/SH_Val.txt')
+    outfile_val = osp.join(args.out_path, 'SH_Val.txt')
     setfile_val_a = osp.join(args.dset_path, 'ScutHead_A/ImageSets/Main/val.txt')
     setfile_val_b = osp.join(args.dset_path, 'ScutHead_B/ImageSets/Main/val.txt')
     create_scuthead_file(outfile_val, all_det_list,
                         [setfile_val_a, setfile_val_b])
     # Create Test A
     outfile_test_parta = osp.join(args.out_path, 'SH_Test_PartA.txt')
-    setfile_test_a = osp.join(args.dset_dir, 'ScutHead_A/ImageSets/Main/test.txt')
+    setfile_test_a = osp.join(args.dset_path, 'ScutHead_A/ImageSets/Main/test.txt')
     create_scuthead_file(outfile_test_parta, all_det_list, [setfile_test_a])
     # Create Test B
     outfile_test_partb = osp.join(args.out_path, 'SH_Test_PartB.txt')
-    setfile_test_b = osp.join(args.dset_dir, 'ScutHead_B/ImageSets/Main/test.txt')
+    setfile_test_b = osp.join(args.dset_path, 'ScutHead_B/ImageSets/Main/test.txt')
     create_scuthead_file(outfile_test_partb, all_det_list, [setfile_test_b])
 
     # Create combined
